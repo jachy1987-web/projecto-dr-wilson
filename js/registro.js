@@ -38,7 +38,8 @@ formulario.addEventListener("submit", async function(event) {
         apellido: apellido,
         documento: documento,
         correo: correo,
-        contrasena: contrasena
+        contrasena: contrasena,
+        id_rol: 4
     };
 
     try {

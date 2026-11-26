@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Doctor Wilson - Panel Cliente</title>
+    <link rel="stylesheet" href="../css/principal.css">
+</head>
+
+<body>
+
+    <header>
+        <img src="../imagenes/drwilson.png" class="logo" alt="Logo Doctor Wilson">
+    </header>
+
+    <div class="contenedor">
+
+        <aside class="menu">
+            <h2>Menú</h2>
+            <ul>
+                <li><a href="principal-cliente.html" class="activo">🏠 Inicio</a></li>
+                <li><a href="menu-citas.html">📅 Citas</a></li>
+                <li><a href="historias.html">🩺 Historias Clínicas</a></li>
+                <li><a href="menu-pacientes.html">🐾 Pacientes</a></li>
+                <li><a href="pacientes.html">🐶 Registrar Pacientes</a></li>
+                <li><a href="#" id="btnCerrarSesionMenu">🚪 Cerrar sesión</a></li>
+                <li><a href="clientes.html">👤 Mis Datos</a></li>
+            </ul>
+        </aside>
+
+        <main class="contenido">
+
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; padding: 0 10px;">
+                <h2 id="saludoCliente">Bienvenido</h2>
+                <button type="button" id="btnCerrarSesion">Cerrar sesión</button>
+            </div>
+
+            <div class="tarjetas">
+
+                <div class="tarjeta" onclick="window.location.href='menu-citas.html'" style="cursor: pointer;">
+                    <h2>📅</h2>
+                    <h3>Citas</h3>
+                </div>
+
+                <div class="tarjeta" onclick="window.location.href='historias.html'" style="cursor: pointer;">
+                    <h2>📋</h2>
+                    <h3>Historias Clínicas</h3>
+                </div>
+
+                <div class="tarjeta" onclick="window.location.href='menu-pacientes.html'" style="cursor: pointer;">
+                    <h2>🐾</h2>
+                    <h3>Pacientes</h3>
+                </div>
+
+                <div class="tarjeta" onclick="window.location.href='pacientes.html'" style="cursor: pointer;">
+                    <h2>🐶</h2>
+                    <h3>Registrar Pacientes</h3>
+                </div>
+                <div class="tarjeta" onclick="window.location.href='clientes.html'" style="cursor: pointer;">
+    <h2>👤</h2>
+    <h3>Mis Datos</h3>
+</div>
+
+            </div>
+
+        </main>
+
+    </div>
+
+    <script>
+        const sesionRaw = localStorage.getItem("usuarioDoctorWilson");
+        const sesion = sesionRaw ? JSON.parse(sesionRaw) : null;
+
+        if (!sesion) {
+            alert("Debes iniciar sesión primero");
+            window.location.href = "inicio.html";
+        } else if (Number(sesion.id_rol) !== 4) {
+            window.location.href = "principal.html";
+        } else {
+            const saludo = document.getElementById("saludoCliente");
+            if (saludo && sesion.nombre) {
+                saludo.textContent = `Hola, ${sesion.nombre}`;
+            }
+        }
+
+        function cerrarSesion(e) {
+            if (e) e.preventDefault();
+            localStorage.removeItem("usuarioDoctorWilson");
+            window.location.href = "inicio.html";
+        }
+
+        const btnCerrarSesion = document.getElementById("btnCerrarSesion");
+        if (btnCerrarSesion) {
+            btnCerrarSesion.addEventListener("click", cerrarSesion);
+        }
+
+        const btnCerrarSesionMenu = document.getElementById("btnCerrarSesionMenu");
+        if (btnCerrarSesionMenu) {
+            btnCerrarSesionMenu.addEventListener("click", cerrarSesion);
+        }
+    </script>
+
+</body>
+
+</html>

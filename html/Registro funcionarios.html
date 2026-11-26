@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="es">
+    <head>
+        <meta charset="utf-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title> Doctor wilson - registro funcionarios </title>
+        <link rel="stylesheet" href="../css/registro.css">
+        
+
+    </head>
+<body>
+
+    <div class="contenedor">
+
+
+        <img src="../imagenes/drwilson.png" class="logo" alt="Logo Doctor Wilson">
+
+   
+
+    <h2>Registrar funcionario</h2>
+
+    <form id="formularioRegistro">
+        <label for="nombre">Nombre</label>
+
+        <input
+        type="text"
+        id="nombre"
+        name="nombre"
+        placeholder="Ingrese su nombre"
+        required
+        >
+
+        <label for="apellido">Apellido</label>
+
+        <input
+
+        type="text"
+        id="apellido"
+        name="apellido"
+        placeholder="ingrese su apellido"
+        required
+>
+
+<label for="documento">Documento</label>
+
+<input
+    type="text"
+    id="documento"
+    name="documento"
+    placeholder="Ingrese su documento"
+    required
+>
+
+<label for="correo">Correo electrónico</label>
+
+<input
+    type="email"
+    id="correo"
+    name="correo"
+    placeholder="Ingrese su correo electrónico"
+    required
+>
+
+<label for="contrasena">Contraseña</label>
+
+<input
+
+type="password"
+id="contrasena"
+name="contrasena"
+placeholder="Ingrese su contraseña"
+required
+
+>
+
+<label for="confirmarContrasena">Confirmar contraseña</label>
+
+<input
+
+type="password"
+id="confirmarContrasena"
+name="confirmarContrasena"
+placeholder="Confirme su contraseña"
+required
+
+>
+
+<label for="id_rol">Tipo de funcionario</label>
+<select id="id_rol" name="id_rol" required>
+    <option value="" disabled selected>Seleccione un rol</option>
+    <option value="1">Administrador</option>
+    <option value="2">Veterinario</option>
+    <option value="3">Recepcionista</option>
+    <option value="6">Administrador Principal</option>
+</select>
+
+<button type="submit">
+    <img src="../imagenes/huella2.png"
+     class="icono-btn"
+     alt="Huella">
+
+    Registrar funcionario
+
+</button>
+
+</form>
+
+ </div>
+
+ <script src="../js/Registro funcionarios.js.js"></script>
+
+</body>
+
+</html>

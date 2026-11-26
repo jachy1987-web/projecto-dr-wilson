@@ -335,8 +335,20 @@ app.post("/api/usuarios/registro", async function (req, res) {
         apellido,
         documento,
         correo,
-        contrasena
+        contrasena,
+        id_rol
     } = req.body;
+
+    const rolesValidos = [1, 2, 3, 4, 6];
+const rolFinal = id_rol === undefined || id_rol === null || id_rol === ""
+    ? 4
+    : Number(id_rol);
+
+if (!rolesValidos.includes(rolFinal)) {
+    return res.status(400).json({
+        mensaje: "El rol seleccionado no es válido"
+    });
+}
 
     if (
         !esObligatorio(nombre) ||
@@ -428,17 +440,19 @@ app.post("/api/usuarios/login", function (req, res) {
     }
 
     const sql = `
-        SELECT
-            id_usuario,
-            nombre,
-            apellido,
-            documento,
-            correo,
-            contrasena,
-            id_rol
-        FROM usuarios
-        WHERE correo = ?
-    `;
+    SELECT
+        u.id_usuario,
+        u.nombre,
+        u.apellido,
+        u.documento,
+        u.correo,
+        u.contrasena,
+        u.id_rol,
+        r.nombre AS rol
+    FROM usuarios u
+    INNER JOIN roles r ON u.id_rol = r.id_rol
+    WHERE u.correo = ?
+`;
 
     conexion.query(
         sql,
@@ -479,7 +493,8 @@ app.post("/api/usuarios/login", function (req, res) {
                     nombre: usuario.nombre,
                     apellido: usuario.apellido,
                     correo: usuario.correo,
-                    id_rol: usuario.id_rol
+                    id_rol: usuario.id_rol,
+                    rol: usuario.rol
                 });
 
             } catch (error) {
@@ -1015,3 +1030,4 @@ app.post("/api/vacunaciones", function (req, res) {
 app.listen(PORT, function () {
     console.log(`Servidor corriendo en http://localhost:${PORT}`);
 });
+
