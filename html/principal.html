@@ -29,7 +29,8 @@
                 <li><a href="#">👨‍💼 Administrativos</a></li>
                 <li><a href="#">📊 Reportes</a></li>
                 <li><a href="#">⚙ Configuración</a></li>
-                <li><a href="inicio.html">🚪 Cerrar sesión</a></li>
+                <li><a href="index.html">🚪 Cerrar sesión</a></li>
+                <li><a href="vacunas.html">💉 Vacunas</a></li>
             </ul>
         </aside>
 
@@ -74,12 +75,59 @@
                 <div class="tarjeta" onclick="window.location.href='administrativos.html'" style="cursor: pointer;">
                     <h2>👨‍💼</h2>
                     <h3>Administrativos</h3>
+
+                    
                 </div>
+<div class="tarjeta" onclick="window.location.href='vacunas.html'" style="cursor: pointer;">
+    <h2>💉</h2>
+    <h3>Vacunas</h3>
+</div>
+
             </div>
 
         </main>
 
     </div>
+
+    <script>
+        const sesionRaw = localStorage.getItem("usuarioDoctorWilson");
+const sesion = sesionRaw ? JSON.parse(sesionRaw) : null;
+
+const rolesPermitidos = [1, 2, 3, 6];
+
+if (!sesion) {
+    alert("Debes iniciar sesión primero");
+    window.location.href = "inicio.html";
+} else if (Number(sesion.id_rol) === 4) {
+    window.location.href = "principal-cliente.html";
+} else if (!rolesPermitidos.includes(Number(sesion.id_rol))) {
+    alert("No tienes permisos para acceder a esta sección");
+    window.location.href = "inicio.html";
+} else {
+    const saludo = document.getElementById("saludoCliente");
+    if (saludo && sesion.nombre) {
+        saludo.textContent = `Hola, ${sesion.nombre}`;
+    }
+}
+
+function cerrarSesion(e) {
+    if (e) e.preventDefault();
+    localStorage.removeItem("usuarioDoctorWilson");
+    window.location.href = "inicio.html";
+}
+
+const btnCerrarSesion = document.getElementById("btnCerrarSesion");
+if (btnCerrarSesion) {
+    btnCerrarSesion.addEventListener("click", cerrarSesion);
+}
+
+const btnCerrarSesionMenu = document.getElementById("btnCerrarSesionMenu");
+if (btnCerrarSesionMenu) {
+    btnCerrarSesionMenu.addEventListener("click", cerrarSesion);
+}
+
+
+    </script>
 
 </body>
 

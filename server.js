@@ -329,6 +329,7 @@ app.delete("/api/propietarios/:id", function (req, res) {
 // ======================================================
 
 // REGISTRO
+// REGISTRO
 app.post("/api/usuarios/registro", async function (req, res) {
     const {
         nombre,
@@ -340,30 +341,34 @@ app.post("/api/usuarios/registro", async function (req, res) {
     } = req.body;
 
     const rolesValidos = [1, 2, 3, 4, 6];
-const rolFinal = id_rol === undefined || id_rol === null || id_rol === ""
-    ? 4
-    : Number(id_rol);
+    const rolFinal = id_rol === undefined || id_rol === null || id_rol === ""
+        ? 4
+        : Number(id_rol);
 
-if (!rolesValidos.includes(rolFinal)) {
-    return res.status(400).json({
-        mensaje: "El rol seleccionado no es válido"
-    });
-}
+    if (!rolesValidos.includes(rolFinal)) {
+        return res.status(400).json({
+            mensaje: "El rol seleccionado no es válido"
+        });
+    }
 
     if (
         !esObligatorio(nombre) ||
         !esObligatorio(apellido) ||
         !esObligatorio(documento) ||
-        !esObligatorio(correo) ||
-        !esObligatorio(contrasena)
+        !esObligatorio(correo)
     ) {
         return res.status(400).json({
-            mensaje: "Todos los campos son obligatorios"
+            mensaje: "Nombre, apellido, documento y correo son obligatorios"
         });
     }
 
+    // Si no llega contraseña, asigna el número de cédula (documento)
+    const claveBase = esObligatorio(contrasena)
+        ? String(contrasena).trim()
+        : String(documento).trim();
+
     try {
-        const contrasenaHash = await bcrypt.hash(contrasena, 10);
+        const contrasenaHash = await bcrypt.hash(claveBase, 10);
 
         const sql = `
             INSERT INTO usuarios
@@ -378,8 +383,6 @@ if (!rolesValidos.includes(rolFinal)) {
             VALUES (?, ?, ?, ?, ?, ?)
         `;
 
-        const idRol = 4;
-
         conexion.query(
             sql,
             [
@@ -388,12 +391,10 @@ if (!rolesValidos.includes(rolFinal)) {
                 documento.trim(),
                 correo.trim(),
                 contrasenaHash,
-                idRol
+                rolFinal
             ],
             function (error, resultado) {
-
                 if (error) {
-
                     if (error.code === "ER_DUP_ENTRY") {
                         return res.status(409).json({
                             mensaje: "El documento o correo ya está registrado"
@@ -413,7 +414,6 @@ if (!rolesValidos.includes(rolFinal)) {
                 });
             }
         );
-
     } catch (error) {
         console.error(error);
         res.status(500).json({
@@ -1031,3 +1031,147 @@ app.listen(PORT, function () {
     console.log(`Servidor corriendo en http://localhost:${PORT}`);
 });
 
+// ======================================================
+// FACTURAS
+// ======================================================
+
+// CONSULTAR FACTURAS
+app.get("/api/facturas", function (req, res) {
+    const sql = `
+        SELECT
+            f.id_factura,
+            CONCAT(p.nombre, ' ', p.apellido) AS cliente,
+            f.fecha,
+            f.subtotal,
+            f.impuesto,
+            f.total,
+            f.estado
+        FROM facturas f
+        INNER JOIN propietarios p
+            ON f.id_propietario = p.id_propietario
+        ORDER BY f.id_factura DESC
+    `;
+
+    conexion.query(sql, function (error, resultado) {
+        if (error) {
+            return responderError(
+                res,
+                error,
+                "Error al consultar las facturas"
+            );
+        }
+
+        res.json(resultado);
+    });
+});
+
+// CREAR FACTURA + DETALLES
+function normalizarFechaMySQL(fecha) {
+    const str = String(fecha || "").trim();
+    const matchBarra = str.match(/^(\d{2})\/(\d{2})\/(\d{4})$/);
+    if (matchBarra) {
+        const [, dia, mes, anio] = matchBarra;
+        return `${anio}-${mes}-${dia}`;
+    }
+    return str;
+}
+
+// CREAR FACTURA + DETALLES
+app.post("/api/facturas", function (req, res) {
+    const {
+        id_propietario,
+        fecha,
+        subtotal,
+        impuesto,
+        total,
+        estado,
+        detalles
+    } = req.body;
+
+    if (!esIdValido(id_propietario) || !esObligatorio(fecha)) {
+        return res.status(400).json({
+            mensaje: "Propietario y fecha son obligatorios"
+        });
+    }
+
+    if (!Array.isArray(detalles) || detalles.length === 0) {
+        return res.status(400).json({
+            mensaje: "Debe agregar al menos un detalle a la factura"
+        });
+    }
+
+    const fechaSQL = normalizarFechaMySQL(fecha);
+
+    const sqlFactura = `
+        INSERT INTO facturas
+        (
+            id_propietario,
+            fecha,
+            subtotal,
+            impuesto,
+            total,
+            estado
+        )
+        VALUES (?, ?, ?, ?, ?, ?)
+    `;
+
+    conexion.query(
+        sqlFactura,
+        [
+            Number(id_propietario),
+            fechaSQL,
+            Number(subtotal) || 0,
+            Number(impuesto) || 0,
+            Number(total) || 0,
+            estado || "pendiente"
+        ],
+        function (error, resultado) {
+            if (error) {
+                return responderError(
+                    res,
+                    error,
+                    "Error al guardar la factura"
+                );
+            }
+
+            const idFactura = resultado.insertId;
+
+            const sqlDetalle = `
+                INSERT INTO detalle_factura
+                (
+                    id_factura,
+                    descripcion,
+                    cantidad,
+                    precio_unitario,
+                    subtotal
+                )
+                VALUES ?
+            `;
+
+            const valoresDetalles = detalles.map(function (d) {
+                return [
+                    idFactura,
+                    String(d.descripcion || "").trim(),
+                    Number(d.cantidad) || 1,
+                    Number(d.precio) || 0,
+                    Number(d.subtotal) || 0
+                ];
+            });
+
+            conexion.query(sqlDetalle, [valoresDetalles], function (errorDetalle) {
+                if (errorDetalle) {
+                    return responderError(
+                        res,
+                        errorDetalle,
+                        "La factura se creó, pero hubo un error al guardar los detalles"
+                    );
+                }
+
+                res.status(201).json({
+                    mensaje: "Factura registrada correctamente",
+                    id_factura: idFactura
+                });
+            });
+        }
+    );
+});
