@@ -7,6 +7,8 @@
     <title>Doctor Wilson | Gestión de Citas</title>
 
     <link rel="stylesheet" href="../css/citas.css">
+
+
 </head>
 
 <body>
@@ -125,119 +127,149 @@
                     id="cita-id"
                 >
 
-                <div class="form-grid">
+   <div class="form-grid">
 
-                    <div class="campo">
-                        <label for="mascota_id">
-                            Mascota *
-                        </label>
+    <div class="campo campo-completo">
+        <label for="buscar-identificacion">
+            1. Buscar cliente / paciente por número de identificación
+        </label>
+        <div class="busqueda-identificacion">
+            <input
+                type="text"
+                id="buscar-identificacion"
+                placeholder="Ej: 1023456789"
+            >
+            <button
+                type="button"
+                id="btn-buscar-identificacion"
+                class="btn-buscar-doc"
+            >
+                Buscar
+            </button>
+        </div>
+        <small id="resultado-identificacion" class="campo-ayuda"></small>
+    </div>
 
-                        <select
-                            id="mascota_id"
-                            required
-                        >
-                            <option value="">
-                                Seleccionar mascota
-                            </option>
-                        </select>
-                    </div>
+    <div class="campo">
+        <label for="mascota_id">
+            Mascota / Paciente *
+        </label>
+        <select id="mascota_id" required>
+            <option value="">Primero busca o selecciona una mascota</option>
+        </select>
+    </div>
 
+    <div class="campo">
+        <label for="veterinario_id">
+            Veterinario *
+        </label>
+        <select id="veterinario_id" required>
+            <option value="">Seleccionar veterinario</option>
+        </select>
+    </div>
 
-                    <div class="campo">
-                        <label for="veterinario_id">
-                            Veterinario *
-                        </label>
+    <input type="hidden" id="fecha" required>
+    <input type="hidden" id="hora" required>
 
-                        <select
-                            id="veterinario_id"
-                            required
-                        >
-                            <option value="">
-                                Seleccionar veterinario
-                            </option>
-                        </select>
-                    </div>
+    <div class="campo campo-completo">
+        <label for="motivo">
+            Motivo de la consulta *
+        </label>
+        <input
+            type="text"
+            id="motivo"
+            maxlength="150"
+            placeholder="Ejemplo: Consulta general"
+            required
+        >
+    </div>
 
+    <div class="campo campo-completo">
+        <label for="observaciones">
+            Observaciones
+        </label>
+        <textarea
+            id="observaciones"
+            rows="4"
+            maxlength="500"
+            placeholder="Información adicional..."
+        ></textarea>
+    </div>
 
-                    <div class="campo">
-                        <label for="fecha">
-                            Fecha *
-                        </label>
+    <div class="campo">
+        <label for="estado">
+            Estado *
+        </label>
+        <select id="estado" required>
+            <option value="Programada">Programada</option>
+            <option value="Atendida">Atendida</option>
+            <option value="Cancelada">Cancelada</option>
+        </select>
+    </div>
 
-                        <input
-                            type="date"
-                            id="fecha"
-                            required
-                        >
-                    </div>
+    <div class="campo">
+        <label>Horario seleccionado</label>
+        <div id="resumen-fecha-hora" class="resumen-seleccion">
+            Sin seleccionar (elige abajo en el calendario)
+        </div>
+    </div>
 
+</div>
 
-                    <div class="campo">
-                        <label for="hora">
-                            Hora *
-                        </label>
+<!-- 3. CALENDARIO Y HORAS DISPONIBLES AL FINAL DEL FORMULARIO -->
+<div class="campo campo-completo calendario-box">
+    <div class="calendario-cabecera">
+        <div>
+            <span class="etiqueta">3. DISPONIBILIDAD</span>
+            <h3 id="calendario-mes-titulo">Calendario y horas disponibles</h3>
+        </div>
+        <div class="calendario-controles">
+            <button type="button" id="btn-mes-anterior" class="btn-cal-nav">‹</button>
+            <button type="button" id="btn-mes-siguiente" class="btn-cal-nav">›</button>
+        </div>
+    </div>
 
-                        <input
-                            type="time"
-                            id="hora"
-                            required
-                        >
-                    </div>
+    <div class="calendario-leyenda">
+        <span><i class="dot dot-libre"></i> Hora disponible</span>
+        <span><i class="dot dot-ocupada"></i> Hora ocupada</span>
+        <span><i class="dot dot-sel"></i> Día seleccionado</span>
+    </div>
 
+    <div class="calendario-layout">
+        <div id="calendario-dias" class="calendario-dias"></div>
+        <div class="horas-panel">
+            <strong id="horas-dia-titulo">Selecciona un día para ver horarios</strong>
+            <div id="lista-horas-disponibles" class="horas-grid"></div>
+        </div>
+    </div>
+</div>
 
-                    <div class="campo campo-completo">
-                        <label for="motivo">
-                            Motivo de la consulta *
-                        </label>
+                <div class="campo campo-completo calendario-box">
+    <div class="calendario-cabecera">
+        <div>
+            <span class="etiqueta">DISPONIBILIDAD</span>
+            <h3 id="calendario-mes-titulo">Calendario y horas disponibles</h3>
+        </div>
+        <div class="calendario-controles">
+            <button type="button" id="btn-mes-anterior" class="btn-cal-nav">‹</button>
+            <button type="button" id="btn-mes-siguiente" class="btn-cal-nav">›</button>
+        </div>
+    </div>
 
-                        <input
-                            type="text"
-                            id="motivo"
-                            maxlength="150"
-                            placeholder="Ejemplo: Consulta general"
-                            required
-                        >
-                    </div>
+    <div class="calendario-leyenda">
+        <span><i class="dot dot-libre"></i> Hora disponible</span>
+        <span><i class="dot dot-ocupada"></i> Hora ocupada</span>
+        <span><i class="dot dot-sel"></i> Día seleccionado</span>
+    </div>
 
-
-                    <div class="campo campo-completo">
-                        <label for="observaciones">
-                            Observaciones
-                        </label>
-
-                        <textarea
-                            id="observaciones"
-                            rows="4"
-                            maxlength="500"
-                            placeholder="Información adicional..."
-                        ></textarea>
-                    </div>
-
-
-                    <div class="campo">
-                        <label for="estado">
-                            Estado *
-                        </label>
-
-                        <select
-                            id="estado"
-                            required
-                        >
-                            <option value="Programada">
-                                Programada
-                            </option>
-
-                            <option value="Atendida">
-                                Atendida
-                            </option>
-
-                            <option value="Cancelada">
-                                Cancelada
-                            </option>
-                        </select>
-                    </div>
-
-                </div>
+    <div class="calendario-layout">
+        <div id="calendario-dias" class="calendario-dias"></div>
+        <div class="horas-panel">
+            <strong id="horas-dia-titulo">Selecciona un día y veterinario</strong>
+            <div id="lista-horas-disponibles" class="horas-grid"></div>
+        </div>
+    </div>
+</div>
 
 
                 <div class="botones">

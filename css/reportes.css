@@ -1,0 +1,475 @@
+/* 1. Encabezado y contenedor principal */
+.encabezado-reporte {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 16px;
+    background-color: transparent;
+    color: #0d47a1;
+    padding: 20px 24px 8px;
+    flex-wrap: wrap;
+}
+
+.marca-central {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: 6px;
+}
+
+.encabezado-reporte .logo {
+    width: auto;
+    max-width: 240px;
+    height: 90px;
+    object-fit: contain;
+    background-color: transparent;
+    padding: 0;
+    border-radius: 0;
+    box-shadow: none;
+}
+
+.encabezado-reporte h1 {
+    margin: 0;
+    font-size: 1.5rem;
+    color: #0d47a1;
+    font-weight: 800;
+}
+
+.encabezado-reporte p {
+    margin: 0;
+    font-size: 0.92rem;
+    color: #37474f;
+}
+
+.btn-volver {
+    background-color: #ffffff;
+    color: #0d47a1;
+    border: 1px solid #bbdefb;
+    text-decoration: none;
+    font-weight: bold;
+    padding: 9px 14px;
+    border-radius: 8px;
+    box-shadow: 0 2px 6px rgba(13, 71, 161, 0.08);
+    transition: background-color 0.2s;
+}
+
+.btn-volver:hover {
+    background-color: #e3f2fd;
+}
+
+.espaciador-derecho {
+    width: 140px;
+}
+
+/* Contenedor principal */
+.contenedor-reporte {
+    max-width: 1100px;
+    margin: 16px auto 32px;
+    padding: 0 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+/* Panel de filtros */
+.panel-filtros {
+    background-color: #ffffff;
+    border-radius: 10px;
+    padding: 20px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+}
+
+.filtros-grid {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: 16px;
+}
+
+.campo {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    min-width: 180px;
+}
+
+.campo label {
+    font-size: 0.9rem;
+    font-weight: bold;
+    color: #333333;
+}
+
+.campo input[type="date"] {
+    padding: 9px 12px;
+    border: 1px solid #cccccc;
+    border-radius: 6px;
+    font-size: 0.95rem;
+    font-family: inherit;
+}
+
+.acciones-filtro {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+.acciones-filtro .btn-primario,
+.acciones-filtro .btn-secundario {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    width: auto;
+    min-width: 110px;
+    height: 40px;
+    padding: 0 16px;
+    border-radius: 8px;
+    font-size: 0.95rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: opacity 0.2s, background-color 0.2s;
+}
+
+.acciones-filtro .btn-primario {
+    background-color: #1565c0;
+    color: #ffffff;
+    border: none;
+}
+
+.acciones-filtro .btn-primario:hover {
+    background-color: #0d47a1;
+}
+
+.acciones-filtro .btn-secundario {
+    background-color: #e3f2fd;
+    color: #0d47a1;
+    border: 1px solid #90caf9;
+}
+
+.acciones-filtro .btn-secundario:hover {
+    background-color: #bbdefb;
+}
+
+/* Tarjetas KPI */
+.resumen-kpis {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 16px;
+}
+
+.kpi-card {
+    background-color: rgba(255, 255, 255, 0.95);
+    border-left: 5px solid #1565c0;
+    border-radius: 10px;
+    padding: 18px 20px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.kpi-titulo {
+    display: block;
+    font-size: 0.92rem;
+    color: #455a64;
+    font-weight: 700;
+    border: none;
+    background: transparent;
+    padding: 0;
+    margin: 0;
+}
+
+.kpi-valor {
+    display: block;
+    font-size: 1.7rem;
+    color: #0d47a1;
+}
+
+/* Tabla de resultados */
+.panel-tabla {
+    background-color: #ffffff;
+    border-radius: 10px;
+    padding: 20px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+}
+
+.tabla-cabecera {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 14px;
+}
+
+.tabla-cabecera h2 {
+    margin: 0;
+    font-size: 1.15rem;
+    color: #222222;
+}
+
+.estado-texto {
+    font-size: 0.88rem;
+    color: #555555;
+    background-color: #f4f6f8;
+    padding: 5px 10px;
+    border-radius: 999px;
+}
+
+.tabla-responsive {
+    width: 100%;
+    overflow-x: auto;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.94rem;
+}
+
+thead {
+    background-color: #e3f2fd;
+    color: #0d47a1;
+}
+
+th,
+td {
+    padding: 12px 14px;
+    text-align: left;
+    border-bottom: 1px solid #e0e0e0;
+}
+
+tbody tr:hover {
+    background-color: #f5f9ff;
+}
+
+.texto-centrado {
+    text-align: center;
+    color: #666666;
+    padding: 20px;
+}
+
+.encabezado-reporte .logo {
+    width: 60px;
+    height: 60px;
+    object-fit: contain;
+    border-radius: 8px;
+    background-color: #ffffff;
+    padding: 4px;
+
+}
+
+.encabezado-reporte h1 {
+    margin: 0;
+    font-size: 1.4rem;  
+
+}
+
+.encabezado-reporte p {
+    margin: 4px 0 0;
+    font-size: 0.9rem;
+    opacity: 0.9;
+}
+
+.btn-volver {
+    background-color: #ffffff;
+    color: #1b5e20;
+    text-decoration: none;
+    font-weight: bold;
+    padding: 10px 16px;
+    border-radius: 6px;
+    transition: background-color 0.2s;
+}
+
+.btn-volver:hover {
+    background-color: #e8f5e9;
+
+}
+
+.contenedor-reporte {
+    max-width: 1100px;
+    margin: 24px auto;
+    padding: 0 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+
+}
+
+/* 2. Panel de filtros */
+.panel-filtros {
+    background-color: #ffffff;
+    border-radius: 10px;
+    padding: 20px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+}
+
+.filtros-grid {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: 16px;
+}
+
+.campo {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    min-width: 180px;
+}
+
+.campo label {
+    font-size: 0.9rem;
+    font-weight: bold;
+    color: #333333;
+}
+
+.campo input[type="date"] {
+    padding: 9px 12px;
+    border: 1px solid #cccccc;
+    border-radius: 6px;
+    font-size: 0.95rem;
+    font-family: inherit;
+}
+
+.acciones-filtro {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+.btn-primario,
+.btn-secundario {
+    border: none;
+    border-radius: 6px;
+    padding: 10px 16px;
+    font-size: 0.95rem;
+    font-weight: bold;
+    cursor: pointer;
+    transition: opacity 0.2s, background-color 0.2s;
+}
+
+.btn-primario {
+    background-color: #2e7d32;
+    color: #ffffff;
+}
+
+.btn-primario:hover {
+    background-color: #1b5e20;
+}
+
+.btn-secundario {
+    background-color: #eceff1;
+    color: #37474f;
+}
+
+.btn-secundario:hover {
+    background-color: #cfd8dc;
+}
+
+/* 3. Tarjetas de resumen (KPIs) */
+.resumen-kpis {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax (220px, 1fr));
+    gap: 16px;
+}
+.kpi-card{
+    background-color: #ffffff;
+    border-left: 5px solid #2e7d32;
+    border-radius: 10px;
+    padding: 18px 20px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.kpi-titulo {
+    font-size:  0.9rem;
+    color: #555555;
+    font-weight: bold;
+
+}
+
+.kpi-valor {
+    font-size: 1.7rem;
+    color: 1b5e20;
+}
+
+/* 4. Tabla de resultados */
+.panel-tabla {
+    background-color: #ffffff;
+    border-radius: 10px;
+    padding: 20px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+}
+
+.tabla-cabecera {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 14px;
+}
+
+.tabla-cabecera h2 {
+    margin: 0;
+    font-size: 1.15rem;
+    color: #222222;
+}
+
+.estado-texto {
+    font-size: 0.88rem;
+    color: #555555;
+    background-color: #f4f6f8;
+    padding: 5px 10px;
+    border-radius: 999px;
+}
+
+.tabla-responsive {
+    width: 100%;
+    overflow-x: auto;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.94rem;
+}
+
+thead {
+    background-color: #e8f5e9;
+    color: #1b5e20;
+}
+
+th,
+td {
+    padding: 12px 14px;
+    text-align: left;
+    border-bottom: 1px solid #e0e0e0;
+}
+
+tbody tr:hover {
+    background-color: #f9fbe7;
+}
+
+.texto-centrado {
+    text-align: center;
+    color: #666666;
+    padding: 20px;
+}
+.marca-central img.logo,
+.encabezado-reporte img.logo,
+header img.logo {
+    width: auto !important;
+    max-width: 420px !important;
+    height: 165px !important;
+    object-fit: contain !important;
+    background: transparent !important;
+    padding: 0 !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+}

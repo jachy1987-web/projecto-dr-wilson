@@ -233,3 +233,20 @@ tr:hover td {
         font-size: 24px;
     }
 }
+
+.btn-volver {
+    display: inline-block;
+    background-color: #ffffff;
+    color: #0d47a1;
+    border: 1px solid #bbdefb;
+    text-decoration: none;
+    font-weight: bold;
+    padding: 9px 14px;
+    border-radius: 8px;
+    box-shadow: 0 2px 6px rgba(13, 71, 161, 0.08);
+    margin: 12px 16px;
+}
+
+.btn-volver:hover {
+    background-color: #e3f2fd;
+}

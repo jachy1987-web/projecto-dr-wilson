@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="../css/principal.css">
+    <link rel="stylesheet" href="../css/reportes.css">
+    <title>Doctor Wilson - Reporte de Ingresos y Facturas</title>
+</head>
+<body>
+   <header class="encabezado-reporte">
+        <a href="principal.html" class="btn-volver">⬅ Volver al Panel</a>
+        <div class="marca-central">
+             <img src="../imagenes/logo-doctor-wilson.png" class="logo" alt="Doctor Wilson">
+            <h1>Reporte Contable: Ingresos y Facturas</h1>
+            <p>Consulta el total facturado y el listado de comprobantes por rango de fechas</p>
+        </div>
+        <div class="espaciador-derecho"></div>
+    </header>
+
+    <main class=" contenedor-reporte">
+        <!-- 1. Filtros por fecha -->
+        <section class=" panel-filtros" aria-label="Filtros del reporte">
+            <form id="formFiltrosReporte" class="filtros-grid">
+                <div class="campo">
+                    <label for="fechaInicio">Fecha Inicial</label>
+                    <input type="date" id="fechaInicio" name="fechaInicio">
+                </div>
+                <div class="Cmapo">
+                    <label for="fechaFin">Fecha Final</label>
+                    <input type="date" id="fechaFin" name="fechaFin">
+                </div>
+                <div class="acciones-filtro">
+                    <button type="submit" id="btnGenerarReporte" class="btn-primario">📊 Generar reporte</button>
+                    <button type="button" id="btnLimpiarFiltros" class="btn-secundario"🔄 limpiar></button>
+
+                </div>
+            </form>
+        </section>
+
+        <!-- 2. Indicadores principales (KPIs) -->
+         <section class="resumen-kpiss" aria-label="Resumen contable">
+            <article class="kpi-card">
+                <span class=" kpi-titulo"> Total facturado</span>
+                <strong id="totalFacturado" class="kpi-valor">$0</strong>
+            </article>
+
+            <article class="kpi-card">
+                <span class="kpi-card">facturas en el periodo</span>
+                <strong id="cantidadFacturas" class="kpi-valor">0</strong>
+            </article>
+         </section>
+
+         <!-- 3. Tabla de resultados -->
+          <section class="panel-tabla" aria-label="Detalle de factura">
+            <div class="tabla-cabecera">
+                <h2> Facturas registradas</h2>
+                <span id="estadoReporte" class="estado-texto">listo para consultar</span>
+            </div>
+
+            <div class="tabla-responsive">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>ID / n° Factura</th>
+                            <th>Fecha</th>
+                            <th>Cliente</th>
+                            <th>Total</th>
+                        </tr>
+                    </thead>
+                    <tbody id="cuerpoTablaReporte">
+                        <tr>
+                            <td colspan="5" class="texto-centrado">Cargando informacion</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+          </section>
+
+    </main>
+
+    <script src="../js/reportes.js"></script>
+    
+</body>
+</html>

@@ -51,6 +51,7 @@ app.get("/", function (req, res) {
 app.post("/api/propietarios", function (req, res) {
 
     const {
+        tipo_documento,
         nombre,
         apellido,
         documento,
@@ -70,22 +71,27 @@ app.post("/api/propietarios", function (req, res) {
         });
     }
 
+    const tipoDocumento = (req.body.tipo_documento || "CC").trim();
+
     const sql = `
         INSERT INTO propietarios
         (
-            nombre,
+           tipo_documento,
+        nombre,
             apellido,
             documento,
             telefono,
             correo,
             direccion
+            
         )
-        VALUES (?, ?, ?, ?, ?, ?)
+        VALUES (?, ?, ?, ?, ?, ?, ?)
     `;
 
     conexion.query(
         sql,
         [
+            (tipo_documento || "CC").trim(),
             nombre.trim(),
             apellido.trim(),
             documento.trim(),
@@ -328,7 +334,7 @@ app.delete("/api/propietarios/:id", function (req, res) {
 // USUARIOS
 // ======================================================
 
-// REGISTRO
+
 // REGISTRO
 app.post("/api/usuarios/registro", async function (req, res) {
     const {
@@ -673,12 +679,13 @@ app.post("/api/mascotas", function (req, res) {
             });
         }
     );
-});
+})
 
 // BUSCAR MASCOTAS POR NOMBRE (Debe ir antes de la ruta general)
 app.get("/api/mascotas/buscar", function (req, res) {
 
-    const termino = req.query.termino || "";
+    const termino = (req.query.termino || "").trim();
+    const patron = `%${termino}%`;
 
     const sql = `
         SELECT
@@ -689,16 +696,20 @@ app.get("/api/mascotas/buscar", function (req, res) {
             m.color,
             e.nombre AS especie,
             r.nombre AS raza,
-            CONCAT(p.nombre, ' ', p.apellido) AS propietario
+            CONCAT(p.nombre, ' ', p.apellido) AS propietario,
+            p.documento AS documento_propietario
         FROM mascotas m
         INNER JOIN especies e ON m.id_especie = e.id_especie
         LEFT JOIN razas r ON m.id_raza = r.id_raza
         INNER JOIN propietarios p ON m.id_propietario = p.id_propietario
         WHERE m.nombre LIKE ?
+           OR CONCAT(p.nombre, ' ', p.apellido) LIKE ?
+           OR e.nombre LIKE ?
         ORDER BY m.nombre ASC
+        LIMIT 50
     `;
 
-    conexion.query(sql, [`%${termino}%`], function (error, resultado) {
+    conexion.query(sql, [patron, patron, patron], function (error, resultado) {
 
         if (error) {
             return responderError(
@@ -727,14 +738,15 @@ app.get("/api/mascotas", function (req, res) {
             m.color,
             e.nombre AS especie,
             r.nombre AS raza,
-            CONCAT(p.nombre, ' ', p.apellido) AS propietario
+            CONCAT(p.nombre, ' ', p.apellido) AS propietario,
+            p.documento AS documento_propietario
         FROM mascotas m
         INNER JOIN especies e ON m.id_especie = e.id_especie
         LEFT JOIN razas r ON m.id_raza = r.id_raza
         INNER JOIN propietarios p ON m.id_propietario = p.id_propietario
     `;
 
-    let parametros = [];
+    const parametros = [];
 
     if (id_propietario) {
         sql += ` WHERE m.id_propietario = ?`;
@@ -758,6 +770,50 @@ app.get("/api/mascotas", function (req, res) {
     });
 });
 
+// ELIMINAR MASCOTA
+app.delete("/api/mascotas/:id", function (req, res) {
+
+    const id = req.params.id;
+
+    if (!esIdValido(id)) {
+        return res.status(400).json({
+            mensaje: "ID de mascota no válido"
+        });
+    }
+
+    const sql = `
+        DELETE FROM mascotas
+        WHERE id_mascota = ?
+    `;
+
+    conexion.query(sql, [id], function (error, resultado) {
+
+        if (error) {
+
+            if (error.code === "ER_ROW_IS_REFERENCED_2") {
+                return res.status(409).json({
+                    mensaje: "No se puede eliminar la mascota porque tiene citas, vacunas o registros asociados"
+                });
+            }
+
+            return responderError(
+                res,
+                error,
+                "Error al eliminar la mascota"
+            );
+        }
+
+        if (resultado.affectedRows === 0) {
+            return res.status(404).json({
+                mensaje: "Mascota no encontrada"
+            });
+        }
+
+        res.json({
+            mensaje: "Mascota eliminada correctamente"
+        });
+    });
+});
 //=======================================================
 // VACUNAS
 //=======================================================
@@ -1022,6 +1078,500 @@ app.post("/api/vacunaciones", function (req, res) {
     );
 });
 
+// ======================================================
+// CITAS
+// ======================================================
+
+// CONSULTAR CITAS (con filtros opcionales por fecha, id_usuario o estado)
+app.get("/api/citas", function (req, res) {
+    const { fecha, id_usuario, estado } = req.query;
+
+    let sql = `
+        SELECT
+            c.id_cita,
+            c.fecha_hora,
+            DATE_FORMAT(c.fecha_hora, '%Y-%m-%d') AS fecha,
+            DATE_FORMAT(c.fecha_hora, '%H:%i') AS hora,
+            c.motivo,
+            c.estado,
+            c.observaciones,
+            c.id_mascota,
+            m.nombre AS mascota,
+            CONCAT(p.nombre, ' ', p.apellido) AS propietario,
+            c.id_usuario,
+            CONCAT(u.nombre, ' ', u.apellido) AS veterinario
+        FROM citas c
+        INNER JOIN mascotas m ON c.id_mascota = m.id_mascota
+        LEFT JOIN propietarios p ON m.id_propietario = p.id_propietario
+        INNER JOIN usuarios u ON c.id_usuario = u.id_usuario
+        WHERE 1=1
+    `;
+
+    const parametros = [];
+
+    if (esObligatorio(fecha)) {
+        sql += ` AND DATE(c.fecha_hora) = ?`;
+        parametros.push(String(fecha).trim());
+    }
+
+    if (esIdValido(id_usuario)) {
+        sql += ` AND c.id_usuario = ?`;
+        parametros.push(Number(id_usuario));
+    }
+
+    if (esObligatorio(estado)) {
+        sql += ` AND c.estado = ?`;
+        parametros.push(String(estado).trim());
+    }
+
+    sql += ` ORDER BY c.fecha_hora ASC, c.id_cita ASC`;
+
+    conexion.query(sql, parametros, function (error, resultado) {
+        if (error) {
+            return responderError(
+                res,
+                error,
+                "Error al consultar las citas"
+            );
+        }
+
+        res.json(resultado);
+    });
+});
+
+// CONSULTAR HORAS OCUPADAS / DISPONIBILIDAD POR FECHA Y VETERINARIO
+app.get("/api/citas/disponibilidad", function (req, res) {
+    const { fecha, id_usuario } = req.query;
+
+    if (!esObligatorio(fecha)) {
+        return res.status(400).json({
+            mensaje: "La fecha es obligatoria para consultar disponibilidad"
+        });
+    }
+
+    let sql = `
+        SELECT
+            id_cita,
+            DATE_FORMAT(fecha_hora, '%H:%i') AS hora,
+            id_usuario,
+            estado
+        FROM citas
+        WHERE DATE(fecha_hora) = ?
+          AND estado <> 'Cancelada'
+    `;
+
+    const parametros = [String(fecha).trim()];
+
+    if (esIdValido(id_usuario)) {
+        sql += ` AND id_usuario = ?`;
+        parametros.push(Number(id_usuario));
+    }
+
+    sql += ` ORDER BY fecha_hora ASC`;
+
+    conexion.query(sql, parametros, function (error, resultado) {
+        if (error) {
+            return responderError(
+                res,
+                error,
+                "Error al consultar disponibilidad de horarios"
+            );
+        }
+
+        const horasOcupadas = resultado.map(fila => fila.hora);
+
+        res.json({
+            fecha: String(fecha).trim(),
+            id_usuario: esIdValido(id_usuario) ? Number(id_usuario) : null,
+            horasOcupadas,
+            citasOcupadas: resultado
+        });
+    });
+});
+
+// CREAR CITA Y GENERAR TURNO
+app.post("/api/citas", function (req, res) {
+    const {
+        id_mascota,
+        id_usuario,
+        veterinario_id,
+        fecha,
+        hora,
+        fecha_hora,
+        motivo,
+        observaciones,
+        estado
+    } = req.body;
+
+    const idVet = id_usuario || veterinario_id;
+
+    if (
+        !esIdValido(id_mascota) ||
+        !esIdValido(idVet) ||
+        !esObligatorio(motivo)
+    ) {
+        return res.status(400).json({
+            mensaje: "Mascota, veterinario y motivo son obligatorios"
+        });
+    }
+
+    let fechaHoraSQL = "";
+    if (esObligatorio(fecha_hora)) {
+        fechaHoraSQL = String(fecha_hora).trim().replace("T", " ");
+        if (fechaHoraSQL.length === 16) {
+            fechaHoraSQL += ":00";
+        }
+    } else if (esObligatorio(fecha) && esObligatorio(hora)) {
+        const horaLimpia = String(hora).trim().length === 5
+            ? `${String(hora).trim()}:00`
+            : String(hora).trim();
+        fechaHoraSQL = `${String(fecha).trim()} ${horaLimpia}`;
+    } else {
+        return res.status(400).json({
+            mensaje: "Fecha y hora son obligatorias"
+        });
+    }
+
+    // Evitar doble agendamiento en el mismo veterinario y fecha/hora
+    const sqlConflicto = `
+        SELECT id_cita
+        FROM citas
+        WHERE id_usuario = ?
+          AND fecha_hora = ?
+          AND estado <> 'Cancelada'
+        LIMIT 1
+    `;
+
+    conexion.query(
+        sqlConflicto,
+        [Number(idVet), fechaHoraSQL],
+        function (errorConflicto, existentes) {
+            if (errorConflicto) {
+                return responderError(
+                    res,
+                    errorConflicto,
+                    "Error al validar disponibilidad de la cita"
+                );
+            }
+
+            if (existentes.length > 0) {
+                return res.status(409).json({
+                    mensaje: "Ese horario ya está ocupado para el veterinario seleccionado"
+                });
+            }
+
+            const sqlInsert = `
+                INSERT INTO citas
+                (
+                    fecha_hora,
+                    motivo,
+                    estado,
+                    observaciones,
+                    id_mascota,
+                    id_usuario
+                )
+                VALUES (?, ?, ?, ?, ?, ?)
+            `;
+
+            const estadoFinal = esObligatorio(estado)
+                ? String(estado).trim()
+                : "Programada";
+
+            conexion.query(
+                sqlInsert,
+                [
+                    fechaHoraSQL,
+                    String(motivo).trim(),
+                    estadoFinal,
+                    esObligatorio(observaciones) ? String(observaciones).trim() : null,
+                    Number(id_mascota),
+                    Number(idVet)
+                ],
+                function (error, resultado) {
+                    if (error) {
+                        if (error.code === "ER_NO_REFERENCED_ROW_2") {
+                            return res.status(400).json({
+                                mensaje: "La mascota o el veterinario seleccionados no existen"
+                            });
+                        }
+
+                        return responderError(
+                            res,
+                            error,
+                            "Error al registrar la cita"
+                        );
+                    }
+
+                    const nuevoId = resultado.insertId;
+                    const turnoGenerado = `T-${String(nuevoId).padStart(3, "0")}`;
+
+                    res.status(201).json({
+                        mensaje: "Cita agendada y turno generado correctamente",
+                        id_cita: nuevoId,
+                        turno: turnoGenerado,
+                        fecha_hora: fechaHoraSQL,
+                        estado: estadoFinal
+                    });
+                }
+            );
+        }
+    );
+});
+
+// ACTUALIZAR ESTADO DE CITA (Confirmar / Cancelar / Atender)
+app.patch("/api/citas/:id/estado", function (req, res) {
+    const id = req.params.id;
+    const { estado } = req.body;
+
+    if (!esIdValido(id)) {
+        return res.status(400).json({
+            mensaje: "ID de cita no válido"
+        });
+    }
+
+    if (!esObligatorio(estado)) {
+        return res.status(400).json({
+            mensaje: "El estado es obligatorio"
+        });
+    }
+
+    const sql = `
+        UPDATE citas
+        SET estado = ?
+        WHERE id_cita = ?
+    `;
+
+    conexion.query(
+        sql,
+        [String(estado).trim(), Number(id)],
+        function (error, resultado) {
+            if (error) {
+                return responderError(
+                    res,
+                    error,
+                    "Error al actualizar el estado de la cita"
+                );
+            }
+
+            if (resultado.affectedRows === 0) {
+                return res.status(404).json({
+                    mensaje: "Cita no encontrada"
+                });
+            }
+
+            res.json({
+                mensaje: "Estado de la cita actualizado correctamente",
+                id_cita: Number(id),
+                estado: String(estado).trim()
+            });
+        }
+    );
+});
+
+// ======================================================
+// FACTURAS
+// ======================================================
+
+// CONSULTAR FACTURAS
+app.get("/api/facturas", function (req, res) {
+    const sql = `
+        SELECT
+            f.id_factura,
+            CONCAT(p.nombre, ' ', p.apellido) AS cliente,
+            f.fecha,
+            f.subtotal,
+            f.impuesto,
+            f.total,
+            f.estado
+        FROM facturas f
+        INNER JOIN propietarios p
+            ON f.id_propietario = p.id_propietario
+        ORDER BY f.id_factura DESC
+    `;
+
+    conexion.query(sql, function (error, resultado) {
+        if (error) {
+            return responderError(
+                res,
+                error,
+                "Error al consultar las facturas"
+            );
+        }
+
+        res.json(resultado);
+    });
+});
+
+// CREAR FACTURA + DETALLES
+function normalizarFechaMySQL(fecha) {
+    const str = String(fecha || "").trim();
+    const matchBarra = str.match(/^(\d{2})\/(\d{2})\/(\d{4})$/);
+    if (matchBarra) {
+        const [, dia, mes, anio] = matchBarra;
+        return `${anio}-${mes}-${dia}`;
+    }
+    return str;
+}
+
+// CREAR FACTURA + DETALLES
+app.post("/api/facturas", function (req, res) {
+    const {
+        id_propietario,
+        fecha,
+        subtotal,
+        impuesto,
+        total,
+        estado,
+        detalles
+    } = req.body;
+
+    if (!esIdValido(id_propietario) || !esObligatorio(fecha)) {
+        return res.status(400).json({
+            mensaje: "Propietario y fecha son obligatorios"
+        });
+    }
+
+    if (!Array.isArray(detalles) || detalles.length === 0) {
+        return res.status(400).json({
+            mensaje: "Debe agregar al menos un detalle a la factura"
+        });
+    }
+
+    const fechaSQL = normalizarFechaMySQL(fecha);
+
+    const sqlFactura = `
+        INSERT INTO facturas
+        (
+            id_propietario,
+            fecha,
+            subtotal,
+            impuesto,
+            total,
+            estado
+        )
+        VALUES (?, ?, ?, ?, ?, ?)
+    `;
+
+    conexion.query(
+        sqlFactura,
+        [
+            Number(id_propietario),
+            fechaSQL,
+            Number(subtotal) || 0,
+            Number(impuesto) || 0,
+            Number(total) || 0,
+            estado || "pendiente"
+        ],
+        function (error, resultado) {
+            if (error) {
+                return responderError(
+                    res,
+                    error,
+                    "Error al guardar la factura"
+                );
+            }
+
+            const idFactura = resultado.insertId;
+
+            const sqlDetalle = `
+                INSERT INTO detalle_factura
+                (
+                    id_factura,
+                    descripcion,
+                    cantidad,
+                    precio_unitario,
+                    subtotal
+                )
+                VALUES ?
+            `;
+
+            const valoresDetalles = detalles.map(function (d) {
+                return [
+                    idFactura,
+                    String(d.descripcion || "").trim(),
+                    Number(d.cantidad) || 1,
+                    Number(d.precio) || 0,
+                    Number(d.subtotal) || 0
+                ];
+            });
+
+            conexion.query(sqlDetalle, [valoresDetalles], function (errorDetalle) {
+                if (errorDetalle) {
+                    return responderError(
+                        res,
+                        errorDetalle,
+                        "La factura se creó, pero hubo un error al guardar los detalles"
+                    );
+                }
+
+                res.status(201).json({
+                    mensaje: "Factura registrada correctamente",
+                    id_factura: idFactura
+                });
+            });
+        }
+    );
+});
+
+// REGISTRAR LLEGADA Y GENERAR TURNO
+app.patch("/api/citas/:id/turno", function (req, res) {
+    const id = req.params.id;
+
+    if (!esIdValido(id)) {
+        return res.status(400).json({
+            mensaje: "ID de cita no válido"
+        });
+    }
+
+    const sqlBuscar = `
+        SELECT id_cita, fecha_hora, estado, observaciones
+        FROM citas
+        WHERE id_cita = ?
+        LIMIT 1
+    `;
+
+    conexion.query(sqlBuscar, [Number(id)], function (error, filas) {
+        if (error) {
+            return responderError(res, error, "Error al consultar la cita");
+        }
+        if (filas.length === 0) {
+            return res.status(404).json({ mensaje: "Cita no encontrada" });
+        }
+
+        const cita = filas[0];
+        if (cita.estado === "Cancelada") {
+            return res.status(400).json({ mensaje: "No se puede dar turno a una cita cancelada" });
+        }
+
+        const turno = `T-${String(cita.id_cita).padStart(3, "0")}`;
+        const horaLlegada = new Date().toTimeString().slice(0, 5);
+        const marcaTurno = `[Turno ${turno} · Llegada ${horaLlegada}]`;
+
+        const obsActual = cita.observaciones || "";
+        const nuevasObs = obsActual.includes("Turno ")
+            ? obsActual
+            : `${marcaTurno} ${obsActual}`.trim().slice(0, 250);
+
+        conexion.query(
+            "UPDATE citas SET observaciones = ? WHERE id_cita = ?",
+            [nuevasObs, Number(id)],
+            function (errorUpdate) {
+                if (errorUpdate) {
+                    return responderError(res, errorUpdate, "Error al asignar el turno");
+                }
+
+                res.json({
+                    mensaje: "Llegada registrada y turno asignado",
+                    id_cita: Number(id),
+                    turno,
+                    hora_llegada: horaLlegada,
+                    fecha_hora_agendada: cita.fecha_hora,
+                    observaciones: nuevasObs
+                });
+            }
+        );
+    });
+});
 
 // ======================================================
 // INICIO DEL SERVIDOR

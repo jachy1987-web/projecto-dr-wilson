@@ -920,3 +920,25 @@ footer strong {
 }
 
 .btn-vacunas{left:auto;right:25px;}
+
+.btn-volver {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background-color: #ffffff;
+    color: #0d47a1;
+    border: 1px solid #bbdefb;
+    text-decoration: none;
+    font-weight: 700;
+    font-size: 14px;
+    padding: 9px 16px;
+    border-radius: 8px;
+    box-shadow: 0 2px 6px rgba(13, 71, 161, 0.08);
+    margin: 14px 20px;
+    transition: background-color 0.2s ease, transform 0.15s ease;
+}
+
+.btn-volver:hover {
+    background-color: #e3f2fd;
+    transform: translateY(-1px);
+}
