@@ -1572,6 +1572,149 @@ app.patch("/api/citas/:id/turno", function (req, res) {
         );
     });
 });
+// ======================================================
+// HISTORIAS CLÍNICAS
+// ======================================================
+
+// CONSULTAR TODAS
+app.get("/api/historias-clinicas", function (req, res) {
+    const sql = `
+        SELECT
+            h.id_historia,
+            h.fecha,
+            h.motivo_consulta,
+            h.diagnostico,
+            h.tratamiento,
+            h.observaciones,
+            h.id_mascota,
+            m.nombre AS mascota,
+            h.id_usuario,
+            CONCAT(u.nombre, ' ', u.apellido) AS veterinario
+        FROM historias_clinicas h
+        INNER JOIN mascotas m ON h.id_mascota = m.id_mascota
+        INNER JOIN usuarios u ON h.id_usuario = u.id_usuario
+        ORDER BY h.fecha DESC, h.id_historia DESC
+    `;
+
+    conexion.query(sql, function (error, resultado) {
+        if (error) {
+            return responderError(res, error, "Error al consultar las historias clínicas");
+        }
+        res.json(resultado);
+    });
+});
+
+// CREAR HISTORIA CLÍNICA
+app.post("/api/historias-clinicas", function (req, res) {
+    const {
+        fecha,
+        motivo_consulta,
+        diagnostico,
+        tratamiento,
+        observaciones,
+        id_mascota,
+        id_usuario
+    } = req.body;
+
+    if (!esIdValido(id_mascota) || !esIdValido(id_usuario) || !esObligatorio(fecha) || !esObligatorio(motivo_consulta)) {
+        return res.status(400).json({
+            mensaje: "Mascota, veterinario, fecha y motivo de consulta son obligatorios"
+        });
+    }
+
+    const sql = `
+        INSERT INTO historias_clinicas
+        (fecha, motivo_consulta, diagnostico, tratamiento, observaciones, id_mascota, id_usuario)
+        VALUES (?, ?, ?, ?, ?, ?, ?)
+    `;
+
+    conexion.query(
+        sql,
+        [
+            String(fecha).trim(),
+            String(motivo_consulta).trim(),
+            diagnostico || null,
+            tratamiento || null,
+            observaciones || null,
+            Number(id_mascota),
+            Number(id_usuario)
+        ],
+        function (error, resultado) {
+            if (error) {
+                return responderError(res, error, "Error al registrar la historia clínica");
+            }
+            res.status(201).json({
+                mensaje: "Historia clínica registrada correctamente",
+                id_historia: resultado.insertId
+            });
+        }
+    );
+});
+
+// ACTUALIZAR HISTORIA CLÍNICA
+app.put("/api/historias-clinicas/:id", function (req, res) {
+    const id = req.params.id;
+    if (!esIdValido(id)) {
+        return res.status(400).json({ mensaje: "ID de historia no válido" });
+    }
+
+    const {
+        fecha,
+        motivo_consulta,
+        diagnostico,
+        tratamiento,
+        observaciones,
+        id_mascota,
+        id_usuario
+    } = req.body;
+
+    const sql = `
+        UPDATE historias_clinicas
+        SET fecha = ?, motivo_consulta = ?, diagnostico = ?, tratamiento = ?, observaciones = ?, id_mascota = ?, id_usuario = ?
+        WHERE id_historia = ?
+    `;
+
+    conexion.query(
+        sql,
+        [
+            String(fecha).trim(),
+            String(motivo_consulta).trim(),
+            diagnostico || null,
+            tratamiento || null,
+            observaciones || null,
+            Number(id_mascota),
+            Number(id_usuario),
+            Number(id)
+        ],
+        function (error, resultado) {
+            if (error) {
+                return responderError(res, error, "Error al actualizar la historia clínica");
+            }
+            if (resultado.affectedRows === 0) {
+                return res.status(404).json({ mensaje: "Historia clínica no encontrada" });
+            }
+            res.json({ mensaje: "Historia clínica actualizada correctamente" });
+        }
+    );
+});
+
+// ELIMINAR HISTORIA CLÍNICA
+app.delete("/api/historias-clinicas/:id", function (req, res) {
+    const id = req.params.id;
+    if (!esIdValido(id)) {
+        return res.status(400).json({ mensaje: "ID de historia no válido" });
+    }
+
+    conexion.query("DELETE FROM historias_clinicas WHERE id_historia = ?", [Number(id)], function (error, resultado) {
+        if (error) {
+            return responderError(res, error, "Error al eliminar la historia clínica");
+        }
+        if (resultado.affectedRows === 0) {
+            return res.status(404).json({ mensaje: "Historia clínica no encontrada" });
+        }
+        res.json({ mensaje: "Historia clínica eliminada correctamente" });
+    });
+});
 
 // ======================================================
 // INICIO DEL SERVIDOR
